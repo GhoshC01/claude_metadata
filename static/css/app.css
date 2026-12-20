@@ -231,14 +231,6 @@ button, input { font: inherit; }
   color: var(--ink-soft);
   font-size: 0.92rem;
 }
-.excel-header {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
 .glass {
   background: var(--glass);
   backdrop-filter: blur(10px);
