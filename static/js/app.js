@@ -210,6 +210,10 @@
       card.dataset.jobId = job.job_id;
       const pct = job.progress ?? 0;
       const stage = job.stage || job.status || "—";
+      const retryBtn =
+        job.status === "failed"
+          ? `<button type="button" class="btn btn-accent" data-act="retry">Retry</button>`
+          : "";
       card.innerHTML = `
         <h4>${escapeHtml(job.filename || "document.pdf")}</h4>
         <div class="file-meta">
@@ -221,10 +225,10 @@
           <span>${escapeHtml(job.folder_name || "—")}</span>
         </div>
         ${job.status === "failed" && job.error ? `<div class="card-error">${escapeHtml(job.error)}</div>` : ""}
-        ${job.status === "failed" ? `<div class="card-actions">
-          <button type="button" class="btn btn-accent" data-act="retry">Retry</button>
+        <div class="card-actions">
+          ${retryBtn}
           <button type="button" class="btn btn-danger" data-act="delete">Delete</button>
-        </div>` : ""}
+        </div>
       `;
       card.addEventListener("click", (ev) => {
         const act = ev.target.closest("[data-act]")?.dataset.act;
@@ -258,7 +262,10 @@
       .filter((j) => j.status === "completed")
       .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
 
-    head.innerHTML = `<th>#</th>` + META_FIELDS.map((f) => `<th>${escapeHtml(f.key)}</th>`).join("");
+    head.innerHTML =
+      `<th>#</th>` +
+      META_FIELDS.map((f) => `<th>${escapeHtml(f.key)}</th>`).join("") +
+      `<th class="col-actions">Actions</th>`;
     body.innerHTML = "";
     empty.classList.toggle("hidden", completed.length > 0);
 
@@ -268,8 +275,16 @@
       tr.dataset.jobId = job.job_id;
       tr.innerHTML =
         `<td>${idx + 1}</td>` +
-        META_FIELDS.map((f) => `<td title="${escapeAttr(meta[f.key] ?? "")}">${escapeHtml(meta[f.key] ?? "")}</td>`).join("");
-      tr.addEventListener("click", () => openModal(job.job_id));
+        META_FIELDS.map((f) => `<td title="${escapeAttr(meta[f.key] ?? "")}">${escapeHtml(meta[f.key] ?? "")}</td>`).join("") +
+        `<td class="col-actions"><button type="button" class="btn btn-danger btn-sm" data-act="delete">Delete</button></td>`;
+      tr.addEventListener("click", (ev) => {
+        if (ev.target.closest("[data-act=delete]")) {
+          ev.stopPropagation();
+          deleteJob(job.job_id);
+          return;
+        }
+        openModal(job.job_id);
+      });
       body.appendChild(tr);
     });
   }
@@ -330,16 +345,34 @@
     }
   }
 
-  async function deleteJob(jobId) {
-    if (!confirm("Delete this job and its files?")) return;
+  async function deleteJob(jobId, { confirm: ask = true } = {}) {
+    if (ask && !window.confirm("Delete this job and its files?")) return false;
     try {
       await api(`/api/jobs/${jobId}`, { method: "DELETE" });
-      toast("Deleted", "ok");
+      if (ask) toast("Deleted", "ok");
       if (state.activeJobId === jobId) closeModal();
-      await refreshJobs();
+      if (ask) await refreshJobs();
+      return true;
     } catch (err) {
       toast(err.message || "Delete failed", "error");
+      return false;
     }
+  }
+
+  async function deleteJobsBulk(jobs, label) {
+    if (!jobs.length) {
+      toast("Nothing to delete", "error");
+      return;
+    }
+    const msg = `Delete ${jobs.length} job(s)${label ? ` (${label})` : ""} and their files?`;
+    if (!window.confirm(msg)) return;
+    let ok = 0;
+    for (const job of jobs) {
+      const done = await deleteJob(job.job_id, { confirm: false });
+      if (done) ok += 1;
+    }
+    toast(`Deleted ${ok}/${jobs.length}`, ok === jobs.length ? "ok" : "error");
+    await refreshJobs();
   }
 
   async function retryJob(jobId) {
@@ -555,6 +588,14 @@
         .filter((j) => j.status === "completed")
         .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
       downloadExcel(completed, "metafile-metadata.xlsx");
+    });
+
+    $("#deleteAllFilesBtn").addEventListener("click", () => {
+      deleteJobsBulk(filteredJobs(), state.filesFilter === "all" ? "all files" : state.filesFilter);
+    });
+    $("#deleteAllExcelBtn").addEventListener("click", () => {
+      const completed = state.jobs.filter((j) => j.status === "completed");
+      deleteJobsBulk(completed, "completed");
     });
 
     $("#modalCloseBtn").addEventListener("click", closeModal);

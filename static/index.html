@@ -104,9 +104,12 @@
       </section>
 
       <section class="page" id="page-files" data-page-panel="files">
-        <header class="page-header">
-          <h2 id="filesTitle">All files</h2>
-          <p id="filesSubtitle">Browse jobs by status.</p>
+        <header class="page-header files-header">
+          <div>
+            <h2 id="filesTitle">All files</h2>
+            <p id="filesSubtitle">Browse jobs by status.</p>
+          </div>
+          <button type="button" class="btn btn-danger" id="deleteAllFilesBtn">Delete all in view</button>
         </header>
         <div class="file-grid" id="fileGrid"></div>
         <div class="empty-state hidden" id="filesEmpty">No files in this view.</div>
@@ -118,7 +121,10 @@
             <h2>Excel metadata</h2>
             <p>One row per completed PDF · upload order</p>
           </div>
-          <button type="button" class="btn btn-accent" id="downloadAllExcelBtn">Download Excel</button>
+          <div class="header-actions">
+            <button type="button" class="btn btn-danger" id="deleteAllExcelBtn">Delete all</button>
+            <button type="button" class="btn btn-accent" id="downloadAllExcelBtn">Download Excel</button>
+          </div>
         </header>
         <div class="sheet-wrap glass">
           <table class="sheet" id="excelTable">

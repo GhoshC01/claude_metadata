@@ -400,8 +400,31 @@ button, input { font: inherit; }
 
 .card-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 0.85rem;
+}
+.files-header,
+.excel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.btn-sm {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.78rem;
+}
+.sheet .col-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
 }
 .card-error {
   margin-top: 0.65rem;

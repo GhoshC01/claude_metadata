@@ -99,3 +99,28 @@ async def delete_job(job_id: str):
     if not ok:
         raise HTTPException(status_code=404, detail="Job not found")
     return {"success": True, "job_id": job_id}
+
+
+class DeleteJobsBody(BaseModel):
+    job_ids: list[str] = Field(default_factory=list)
+
+
+@router.post("/jobs/delete-bulk")
+async def delete_jobs_bulk(body: DeleteJobsBody):
+    """Delete many jobs (any status). Used by All files / Excel UI."""
+    jobs = JobService()
+    deleted: list[str] = []
+    missing: list[str] = []
+    for job_id in body.job_ids:
+        if not job_id:
+            continue
+        if jobs.delete_job(job_id):
+            deleted.append(job_id)
+        else:
+            missing.append(job_id)
+    return {
+        "success": True,
+        "deleted": deleted,
+        "missing": missing,
+        "deleted_count": len(deleted),
+    }
