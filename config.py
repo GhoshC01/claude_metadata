@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     claude_model: str = "claude-sonnet-4-6"
 
     app_host: str = "127.0.0.1"
-    app_port: int = 5005
+    app_port: int = 5007
 
     pdf_dpi: int = 200
     max_upload_size_mb: int = 500

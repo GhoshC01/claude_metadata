@@ -17,11 +17,11 @@ cp .env.example .env
 # optional: API_KEY=your-api-secret
 
 # IMPORTANT: one Uvicorn worker only (avoids duplicate job processing)
-uvicorn main:app --host 127.0.0.1 --port 5005 --workers 1
+uvicorn main:app --host 127.0.0.1 --port 5007 --workers 1
 ```
 
-Open UI: http://127.0.0.1:5005/  
-Open Swagger: http://127.0.0.1:5005/docs
+Open UI: http://127.0.0.1:5007/  
+Open Swagger: http://127.0.0.1:5007/docs
 
 Set `API_KEY` in `.env`, then unlock the MetaFile sidebar with the same key.
 
@@ -41,7 +41,7 @@ Auth (optional): send header `X-API-Key: <API_KEY>` when `API_KEY` is set in `.e
 ### Upload example
 
 ```bash
-curl -X POST "http://127.0.0.1:5005/api/metadata" \
+curl -X POST "http://127.0.0.1:5007/api/metadata" \
   -H "X-API-Key: YOUR_API_KEY" \
   -F "file=@./sample.pdf" \
   -F "folder_name=Revenue"
@@ -50,7 +50,7 @@ curl -X POST "http://127.0.0.1:5005/api/metadata" \
 ### Poll status
 
 ```bash
-curl "http://127.0.0.1:5005/api/metadata/JOB_ID" \
+curl "http://127.0.0.1:5007/api/metadata/JOB_ID" \
   -H "X-API-Key: YOUR_API_KEY"
 ```
 
@@ -102,7 +102,7 @@ pm2 restart claude-pdf-metadata
 
 Update later: `bash deploy/ec2-update.sh`
 
-PM2 runs **one** Uvicorn worker on `0.0.0.0:5005`. Optional Nginx: `deploy/nginx.example.conf`.
+PM2 runs **one** Uvicorn worker on `0.0.0.0:5007`. Optional Nginx: `deploy/nginx.example.conf`.
 
 ## Postman
 

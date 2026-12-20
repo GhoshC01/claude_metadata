@@ -5,7 +5,7 @@ module.exports = {
       script: ".venv/bin/uvicorn",
       // 0.0.0.0 so EC2 public IP / security group can reach the app.
       // Put Nginx in front for production domains (see deploy/nginx.example.conf).
-      args: "main:app --host 0.0.0.0 --port 5005 --workers 1",
+      args: "main:app --host 0.0.0.0 --port 5007 --workers 1",
       cwd: __dirname,
       interpreter: "none",
       autorestart: true,

@@ -14,7 +14,7 @@ set -euo pipefail
 
 REPO_URL="${REPO_URL:-https://github.com/GhoshC01/claude_metadata.git}"
 APP_NAME="${APP_NAME:-claude-pdf-metadata}"
-APP_PORT="${APP_PORT:-5005}"
+APP_PORT="${APP_PORT:-5007}"
 BRANCH="${BRANCH:-main}"
 
 # If script is run from inside a clone, use that. Else clone into APP_DIR.

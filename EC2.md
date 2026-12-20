@@ -25,10 +25,10 @@ pm2 restart claude-pdf-metadata
 
 Open:
 
-- UI: `http://YOUR_EC2_IP:5005/`
-- Health: `http://YOUR_EC2_IP:5005/api/health`
+- UI: `http://YOUR_EC2_IP:5007/`
+- Health: `http://YOUR_EC2_IP:5007/api/health`
 
-Allow inbound **TCP 5005** in the EC2 security group (or put Nginx on 80/443).
+Allow inbound **TCP 5007** in the EC2 security group (or put Nginx on 80/443).
 
 ## Update code later
 
