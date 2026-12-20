@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MetaFile — PDF → Metadata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Sora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <div>
+          <h1>MetaFile</h1>
+          <p>PDF → Metadata</p>
+        </div>
+      </div>
+
+      <div class="auth-block" id="authLocked">
+        <label for="apiKeyInput">API key</label>
+        <div class="unlock-row">
+          <input id="apiKeyInput" type="password" placeholder="Enter API key" autocomplete="off" />
+          <button type="button" class="btn btn-accent" id="unlockBtn">Unlock</button>
+        </div>
+        <p class="hint">Session stored locally. Claude key never leaves the server.</p>
+      </div>
+
+      <div class="auth-block hidden" id="authUnlocked">
+        <div class="session-row">
+          <span class="session-label">Session</span>
+          <span class="session-timer" id="sessionTimer">08:00:00</span>
+        </div>
+        <div class="session-actions">
+          <button type="button" class="btn btn-ghost" id="refreshSessionBtn">Refresh</button>
+          <button type="button" class="btn btn-ghost" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+
+      <nav class="nav" id="mainNav" aria-label="Primary">
+        <button type="button" class="nav-item active" data-page="upload">
+          <span>Upload</span>
+        </button>
+        <button type="button" class="nav-item" data-page="all">
+          <span>All files</span>
+          <em id="countAll">0</em>
+        </button>
+        <button type="button" class="nav-item" data-page="processing">
+          <span>Processing</span>
+          <em id="countProcessing">0</em>
+        </button>
+        <button type="button" class="nav-item" data-page="completed">
+          <span>Completed</span>
+          <em id="countCompleted">0</em>
+        </button>
+        <button type="button" class="nav-item" data-page="failed">
+          <span>Failed</span>
+          <em id="countFailed">0</em>
+        </button>
+        <button type="button" class="nav-item" data-page="excel">
+          <span>Excel metadata</span>
+          <em id="countExcel">0</em>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="inbox-meter">
+          <div class="inbox-top">
+            <span>Inbox</span>
+            <strong id="inboxLabel">0 / 15</strong>
+          </div>
+          <div class="inbox-bar"><i id="inboxBar" style="width:0%"></i></div>
+        </div>
+        <div class="health-pill" id="healthPill">
+          <span class="dot"></span>
+          <span id="healthText">API …</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="page active" id="page-upload" data-page-panel="upload">
+        <header class="page-header">
+          <h2>Upload</h2>
+          <p>Queue PDFs for OCR and structured metadata extraction.</p>
+        </header>
+        <div class="glass panel">
+          <div class="folder-row">
+            <label for="folderName">Folder name <span>(optional)</span></label>
+            <input id="folderName" type="text" placeholder="e.g. Revenue / 2019" />
+          </div>
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop PDF here">
+            <div class="drop-icon" aria-hidden="true"></div>
+            <h3>Drop PDF here</h3>
+            <p>PDF only · 1 per second · inbox max 15</p>
+            <button type="button" class="btn btn-accent" id="chooseFilesBtn">Choose files</button>
+            <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden />
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-files" data-page-panel="files">
+        <header class="page-header">
+          <h2 id="filesTitle">All files</h2>
+          <p id="filesSubtitle">Browse jobs by status.</p>
+        </header>
+        <div class="file-grid" id="fileGrid"></div>
+        <div class="empty-state hidden" id="filesEmpty">No files in this view.</div>
+      </section>
+
+      <section class="page" id="page-excel" data-page-panel="excel">
+        <header class="page-header excel-header">
+          <div>
+            <h2>Excel metadata</h2>
+            <p>One row per completed PDF · upload order</p>
+          </div>
+          <button type="button" class="btn btn-accent" id="downloadAllExcelBtn">Download Excel</button>
+        </header>
+        <div class="sheet-wrap glass">
+          <table class="sheet" id="excelTable">
+            <thead>
+              <tr id="excelHead"></tr>
+            </thead>
+            <tbody id="excelBody"></tbody>
+          </table>
+          <div class="empty-state hidden" id="excelEmpty">Completed metadata will appear here.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal glass">
+      <header class="modal-head">
+        <h3 id="modalTitle">Edit metadata</h3>
+        <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Close">×</button>
+      </header>
+      <form id="metaForm" class="meta-form"></form>
+      <footer class="modal-foot">
+        <button type="button" class="btn btn-danger" id="modalDeleteBtn">Delete</button>
+        <div class="modal-foot-right">
+          <button type="button" class="btn btn-ghost" id="modalExcelBtn">Download Excel</button>
+          <button type="submit" form="metaForm" class="btn btn-accent" id="modalSaveBtn">Save</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

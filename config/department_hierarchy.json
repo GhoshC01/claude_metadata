@@ -1,0 +1,25 @@
+{
+  "levels": [
+    "government",
+    "parent_organization",
+    "municipal_corporation",
+    "functional_department",
+    "sub_department",
+    "administrative_section",
+    "external_authority",
+    "document_recipient"
+  ],
+  "department_name_from": ["functional_department"],
+  "sub_department_name_from": ["sub_department", "administrative_section"],
+  "exclude_from_department_name": [
+    "government",
+    "parent_organization",
+    "municipal_corporation",
+    "external_authority",
+    "document_recipient"
+  ],
+  "never_concatenate_organization_and_department": true,
+  "never_duplicate_department_in_sub_department": true,
+  "prefer_section_as_sub_department_when_no_sub": true,
+  "notes": "Maps organizational roles to the two public metadata fields without hardcoded department names. Parent orgs / municipal corporations belong in keywords or evidence, not Department Name."
+}

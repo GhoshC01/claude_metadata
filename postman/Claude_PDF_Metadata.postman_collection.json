@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "Claude PDF Metadata",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:5005"},
+    {"key": "apiKey", "value": ""},
+    {"key": "jobId", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Upload Metadata Job",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "X-API-Key", "value": "{{apiKey}}"}],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {"key": "file", "type": "file", "src": []},
+            {"key": "folder_name", "type": "text", "value": ""}
+          ]
+        },
+        "url": "{{baseUrl}}/api/metadata"
+      }
+    },
+    {
+      "name": "Get Metadata Status",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "X-API-Key", "value": "{{apiKey}}"}],
+        "url": "{{baseUrl}}/api/metadata/{{jobId}}"
+      }
+    },
+    {
+      "name": "Upload OCR Only",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "X-API-Key", "value": "{{apiKey}}"}],
+        "body": {
+          "mode": "formdata",
+          "formdata": [{"key": "file", "type": "file", "src": []}]
+        },
+        "url": "{{baseUrl}}/api/ocr"
+      }
+    },
+    {
+      "name": "Get OCR Result",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "X-API-Key", "value": "{{apiKey}}"}],
+        "url": "{{baseUrl}}/api/ocr/{{jobId}}"
+      }
+    },
+    {
+      "name": "Retry Job",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "X-API-Key", "value": "{{apiKey}}"}],
+        "url": "{{baseUrl}}/api/retry/{{jobId}}"
+      }
+    }
+  ]
+}
